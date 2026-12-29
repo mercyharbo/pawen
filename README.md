@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PAWEN Awards
 
-## Getting Started
+The event website brings together award nominations, speakers, winners, the summit programme and travel information. The nomination flow guides visitors through their own details, the nominee’s details and the story behind the nomination.
 
-First, run the development server:
+## Follow a nomination through the code
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+A validation error can belong to a step the visitor has already left. The form uses the field name returned by the server to find the step that needs attention.
+
+1. The [nomination dialog](components/nomination/nomination-form-dialog.tsx) coordinates the steps and submission state. SWR loads country options from the [countries route](app/api/countries/route.ts).
+2. The [server action](app/nominations/actions.ts) reads the form fields and optional supporting file, then validates the submission against the [Zod schema](lib/nomination-schema.ts).
+3. The dialog maps server errors back to the relevant step. Valid submissions go through the [Jotform integration](lib/jotform.ts).
+
+## Run locally
+
+Use Node.js 22 and pnpm. From the repository root, run
+
+```sh
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [the homepage](http://localhost:3000) or [nominations](http://localhost:3000/nominations).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Service configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Keep credentials in an untracked `.env.local` file. Restart the development server after changing it.
 
-## Learn More
+| Integration | Configuration |
+| --- | --- |
+| [Contentful](lib/contentful.ts) | Set `CONTENTFUL_SPACE_ID` and `CONTENTFUL_ACCESS_TOKEN`. The environment defaults to `master` unless you set `CONTENTFUL_ENVIRONMENT`. |
+| Jotform | Leave `JOTFORM_API_KEY` unset for UI review. To test delivery, set both `JOTFORM_API_KEY` and `JOTFORM_FORM_ID` for a dedicated test form. The integration has a default form ID. |
 
-To learn more about Next.js, take a look at the following resources:
+## Verify changes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run `pnpm lint` and `pnpm build`. For a manual check, enter sample details, advance a step and go back. Confirm that the earlier answers remain available. With a test form configured, check that validation errors point to the correct step and a successful submission displays confirmation.
